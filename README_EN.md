@@ -1,123 +1,124 @@
-# Olist Delivery Analysis
+# Olist Delivery Analysis — анализ доставки и удовлетворённости клиентов
 
-**End-to-end e-commerce delivery and customer satisfaction analytics | PostgreSQL · SQL · Power BI**
-[Русская версия](README.md)
+**Аналитический проект в сфере электронной коммерции | PostgreSQL · SQL · Power BI**
 
-## Project overview
+[English version](README_EN.md)
 
-This portfolio project investigates delivery reliability and its relationship with customer satisfaction using the Brazilian Olist e-commerce dataset. It combines SQL-based data preparation, exploratory analysis, KPI validation and a four-page interactive Power BI report.
+## О проекте
 
-The objective is to identify logistics bottlenecks, understand regional differences and translate analytical findings into actionable business recommendations.
+Проект посвящён анализу надёжности доставки и её связи с удовлетворённостью клиентов бразильского маркетплейса Olist. Он объединяет подготовку данных в SQL, исследовательский анализ, проверку KPI и интерактивный отчёт Power BI из четырёх страниц.
 
-## Business questions
+Цель — выявить проблемные места в логистике, оценить региональные различия и разработать бизнес-рекомендации на основе данных.
 
-- How frequently do deliveries miss their estimated delivery date?
-- Which states experience the greatest delivery challenges?
-- How do actual delivery durations compare with estimated durations?
-- How does customer satisfaction vary with the length of a delivery delay?
-- Which operational improvements should be prioritized?
+## Бизнес-задачи
 
-## Dataset and tools
+- Определить долю заказов, доставленных с опозданием.
+- Выявить регионы с наиболее серьёзными проблемами доставки.
+- Сравнить фактические и ожидаемые сроки доставки.
+- Оценить связь продолжительности задержки с удовлетворённостью клиентов.
+- Определить приоритетные направления улучшения логистики.
 
-Source: [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
+## Источник данных и инструменты
 
-Nine source tables were imported into PostgreSQL: orders, customers, order reviews, order items, payments, products, sellers, geolocation and category translations. The delivery analysis primarily uses orders, customers and reviews.
+Источник: [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 
-| Tool | Purpose |
+В PostgreSQL импортированы девять исходных таблиц: заказы, клиенты, отзывы, позиции заказов, платежи, товары, продавцы, геолокация и перевод категорий товаров. Для анализа доставки преимущественно используются заказы, клиенты и отзывы.
+
+| Инструмент | Назначение |
 |---|---|
-| PostgreSQL | Data storage, transformation and validation |
-| DBeaver | SQL development and database management |
-| SQL | CTEs, joins, window functions, conditional aggregation and date calculations |
-| Power BI | Interactive dashboards and business reporting |
-| DAX / Power Query | Measures, filtering and report preparation |
+| PostgreSQL | Хранение, преобразование и проверка данных |
+| DBeaver | Разработка SQL-запросов и управление базой данных |
+| SQL | CTE, JOIN, оконные функции, условная агрегация и работа с датами |
+| Power BI | Интерактивные дашборды и бизнес-отчётность |
+| DAX / Power Query | Расчёт показателей, фильтрация и подготовка отчёта |
 
-## Data preparation and methodology
+## Подготовка данных и методология
 
-The source dataset contains 99,441 orders. Of these, 96,478 were delivered and 96,470 were retained in the delivery analysis with usable delivery dates.
+Исходный набор содержит 99 441 заказ. Из них 96 478 доставлены, а 96 470 включены в аналитическую таблицу после отбора заказов с необходимыми датами доставки.
 
-The analytical table `public.delivery_analysis` is designed at the order level. Delivered orders are joined to customers, and the latest review per order is selected using `ROW_NUMBER()` and attached with a `LEFT JOIN`, preserving orders without reviews.
+Таблица `public.delivery_analysis` сформирована на уровне отдельных заказов. Доставленные заказы объединены с данными клиентов, а последний отзыв по каждому заказу выбран с помощью `ROW_NUMBER()` и присоединён через `LEFT JOIN`, чтобы сохранить заказы без отзывов.
 
-| Metric | Definition |
+| Показатель | Метод расчёта |
 |---|---|
-| Actual delivery duration | Actual delivery date minus purchase date |
-| Expected delivery duration | Estimated delivery date minus purchase date |
-| Delay days | Maximum of actual date minus estimated date and zero |
-| Late delivery rate | Late orders divided by eligible delivered orders |
-| Average delay | Mean delay among late orders only |
-| Negative review rate | Reviews scored 1–2 divided by orders with reviews |
-| Positive review rate | Reviews scored 4–5 divided by orders with reviews |
+| Фактический срок доставки | Дата доставки минус дата покупки |
+| Ожидаемый срок доставки | Плановая дата доставки минус дата покупки |
+| Дни задержки | Максимум из разницы фактической и плановой дат и нуля |
+| Доля опозданий | Число опоздавших заказов / число доставленных заказов, включённых в анализ |
+| Средняя задержка | Среднее число дней задержки только среди опоздавших заказов |
+| Доля негативных отзывов | Оценки 1–2 / число заказов с отзывами |
+| Доля позитивных отзывов | Оценки 4–5 / число заказов с отзывами |
 
-Delay groups: on time or early, 1–3 days, 4–7 days, and 8+ days. Dates are evaluated at calendar-day precision. Monthly analysis and report date filters use the **estimated delivery month**, not the purchase or actual delivery month.
+Группы задержек: вовремя или раньше, 1–3 дня, 4–7 дней и 8+ дней. Расчёты выполняются с точностью до календарного дня. Для помесячного анализа и фильтрации используется **месяц ожидаемой доставки**, а не месяц покупки или фактической доставки.
 
-## Key results
+## Ключевые результаты
 
-Report period: **February 2017 – August 2018**, all states.
+Период отчёта: **февраль 2017 — август 2018 года**, все штаты.
 
-| KPI | Result |
+| KPI | Значение |
 |---|---:|
-| Delivered orders | 94,205 |
-| Late orders | 6,531 |
-| Late delivery rate | 6.93% |
-| On-time or early delivery rate | 93.07% |
-| Average actual delivery duration | 12.56 days |
-| Average expected delivery duration | 24.27 days |
-| Average delivery lead against estimate | 11.71 days |
-| Average customer rating | 4.15 / 5 |
-| Orders with reviews | 93,568 |
-| Negative review rate | 12.91% |
-| Positive review rate | 78.80% |
+| Доставленные заказы | 94 205 |
+| Заказы с опозданием | 6 531 |
+| Доля опозданий | 6,93% |
+| Доставлено вовремя или раньше | 93,07% |
+| Средний фактический срок доставки | 12,56 дня |
+| Средний ожидаемый срок доставки | 24,27 дня |
+| Среднее опережение ожидаемого срока | 11,71 дня |
+| Средняя оценка клиентов | 4,15 из 5 |
+| Заказы с отзывами | 93 568 |
+| Доля негативных отзывов | 12,91% |
+| Доля позитивных отзывов | 78,80% |
 
-### Main analytical finding
+### Главный аналитический вывод
 
-Orders delayed by eight or more days had an average rating of **1.70 / 5** and a negative review rate of **79.27%** within the report period. This indicates a strong descriptive association between long delays and poor customer satisfaction. It does not establish causation.
+У заказов с задержкой от восьми дней средняя оценка составляет **1,70 из 5**, а доля негативных отзывов достигает **79,27%**. Это свидетельствует о выраженной связи между длительными задержками и низкой удовлетворённостью клиентов, но не доказывает причинно-следственную зависимость.
 
-Regional performance also varies. For example, São Paulo (SP) recorded a 4.56% late delivery rate in the same period, compared with 6.93% overall. Regional comparisons should account for differences in order volumes.
+Показатели также различаются по регионам. Например, в штате Сан-Паулу (SP) доля опозданий составила 4,56% против 6,93% по всем штатам за тот же период. При сравнении регионов необходимо учитывать объём заказов.
 
-## Power BI dashboard
+## Дашборд Power BI
 
-### 1. Delivery Overview
+### 1. Общий обзор доставки — Delivery Overview
 
-Delivery KPIs, monthly order volumes, on-time versus late deliveries and delay groups.
+Основные KPI, динамика заказов по месяцам, соотношение своевременных и опоздавших доставок, распределение по группам задержек.
 
-![Delivery Overview](images/01_delivery_overview.png)
+![Общий обзор доставки](image/01_delivery_overview.png)
 
-### 2. Delivery Performance Analysis
+### 2. Анализ эффективности доставки — Delivery Performance Analysis
 
-Actual and expected delivery durations, regional performance and delivery duration distribution.
+Фактические и ожидаемые сроки доставки, региональные показатели и распределение продолжительности доставки.
 
-![Delivery Performance Analysis](images/02_delivery_performance.png)
+![Анализ эффективности доставки](image/02_delivery_performance.png)
 
-### 3. Customer Satisfaction Analysis
+### 3. Анализ удовлетворённости клиентов — Customer Satisfaction Analysis
 
-Customer ratings, review sentiment by score, and the relationship between delivery delays and satisfaction.
+Оценки клиентов, распределение отзывов по тональности и связь задержек с удовлетворённостью.
 
-![Customer Satisfaction Analysis](images/03_customer_satisfaction.png)
+![Анализ удовлетворённости клиентов](image/03_customer_satisfaction_updated.png)
 
-### 4. Business Insights & Recommendations
+### 4. Бизнес-выводы и рекомендации — Business Insights & Recommendations
 
-Executive summary of the key findings, operational challenges and recommended actions.
+Краткое резюме ключевых результатов, операционных проблем и рекомендуемых действий.
 
-![Business Insights](images/04_business_insights.png)
+![Бизнес-выводы и рекомендации](image/04_business_insights.png)
 
-The first three pages support date and state filtering. The fourth page contains static conclusions for the full report period. Dashboard labels are in Russian.
+Первые три страницы поддерживают фильтрацию по периоду и штатам. Четвёртая содержит статические выводы за весь период отчёта. Подписи на дашбордах представлены на русском языке.
 
-## Business recommendations
+## Бизнес-рекомендации
 
-- Prioritize prevention and resolution of long delivery delays, particularly those lasting eight days or more.
-- Investigate logistics performance in high-delay regions, considering both delay rates and affected order volumes.
-- Review estimated delivery windows against actual performance; a large average lead does not by itself prove forecasting error.
-- Monitor delivery reliability alongside customer review metrics and test whether operational changes improve both outcomes.
+- Приоритетно предотвращать и устранять длительные задержки, особенно от восьми дней.
+- Исследовать эффективность логистики в проблемных регионах, учитывая долю опозданий и количество затронутых заказов.
+- Пересмотреть ожидаемые сроки доставки с учётом фактических показателей. Значительное среднее опережение срока само по себе не доказывает ошибку прогнозирования.
+- Отслеживать надёжность доставки совместно с оценками клиентов и проверять, улучшают ли операционные изменения оба показателя.
 
-## Validation and limitations
+## Проверка результатов и ограничения
 
-Core Power BI KPIs were reconciled against PostgreSQL for the full report period, São Paulo, and January–June 2018. Cross-visual interaction was also checked on the customer satisfaction page. Individual chart points were not exhaustively reconciled.
+Основные KPI Power BI сверены с PostgreSQL за полный период отчёта, отдельно по штату Сан-Паулу и за январь — июнь 2018 года. Также проверено взаимодействие визуализаций на странице удовлетворённости клиентов. Все отдельные точки графиков исчерпывающе не сверялись.
 
-The analysis excludes undelivered orders and orders missing required delivery dates. Missing reviews are excluded from rating and review-rate denominators. Reviews may reflect factors other than delivery, including product quality and seller service. No formal statistical hypothesis test or causal analysis has been completed.
+Из анализа исключены недоставленные заказы и заказы без необходимых дат доставки. Заказы без отзывов не учитываются при расчёте средней оценки и долей отзывов. На оценки могут влиять не только сроки доставки, но и качество товара, обслуживание продавцом и другие факторы. Формальное статистическое тестирование гипотез и причинно-следственный анализ не проводились.
 
-## Repository structure
+## Структура репозитория
 
 ```text
-Olist-Delivery-Analysis/
+olist-delivery-analysis/
 ├── README.md
 ├── README_EN.md
 ├── sql/
@@ -128,21 +129,21 @@ Olist-Delivery-Analysis/
 │   └── 05_kpi_validation.sql
 ├── dashboard/
 │   └── Olist_Delivery_Analysis.pbix
-└── images/
+└── image/
     ├── 01_delivery_overview.png
     ├── 02_delivery_performance.png
-    ├── 03_customer_satisfaction.png
+    ├── 03_customer_satisfaction_updated.png
     └── 04_business_insights.png
 ```
 
-## How to reproduce
+## Как воспроизвести проект
 
-1. Download the nine CSV files from the Kaggle dataset.
-2. Create a new, empty PostgreSQL database and connect using DBeaver.
-3. Update the CSV paths in `sql/01_data_import.sql` to locations accessible to the PostgreSQL server. Run the script once. Alternatively, create the tables using its DDL section and import CSVs through DBeaver instead of executing the COPY statements.
-4. Run scripts `02` and `03` to inspect source quality and build the analytical table.
-5. Run scripts `04` and `05` to explore results and validate report KPIs.
-6. Open `dashboard/Olist_Delivery_Analysis.pbix` in Power BI Desktop, update the PostgreSQL connection and refresh the data if needed.
-7. Select all states and February 2017 – August 2018 to reproduce the reported KPIs.
+1. Скачать девять CSV-файлов из исходного набора данных на Kaggle.
+2. Создать пустую базу PostgreSQL и подключиться к ней через DBeaver.
+3. Указать в `sql/01_data_import.sql` пути к CSV, доступные серверу PostgreSQL, и выполнить скрипт один раз. Альтернативно можно выполнить только DDL-раздел и импортировать CSV через DBeaver вместо команд COPY.
+4. Выполнить скрипты `02` и `03` для проверки качества данных и создания аналитической таблицы.
+5. Выполнить скрипты `04` и `05` для исследовательского анализа и проверки KPI.
+6. Открыть `dashboard/Olist_Delivery_Analysis.pbix` в Power BI Desktop, обновить подключение к PostgreSQL и при необходимости обновить данные.
+7. Выбрать все штаты и период с февраля 2017 по август 2018 года для воспроизведения приведённых KPI.
 
-The reorganized SQL scripts have not yet been tested end-to-end in a fresh database. Raw CSV files are not required in the repository; obtain them from the original dataset source.
+Переоформленные SQL-скрипты пока не проверены сквозным запуском в новой базе данных. Исходные CSV не требуется размещать в репозитории: их можно скачать из оригинального источника.

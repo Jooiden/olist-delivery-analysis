@@ -80,25 +80,25 @@
 
 Основные KPI, динамика заказов по месяцам, соотношение своевременных и опоздавших доставок, распределение по группам задержек.
 
-![Общий обзор доставки](images/01_delivery_overview.png)
+![Общий обзор доставки](image/01_delivery_overview.png)
 
 ### 2. Анализ эффективности доставки — Delivery Performance Analysis
 
 Фактические и ожидаемые сроки доставки, региональные показатели и распределение продолжительности доставки.
 
-![Анализ эффективности доставки](images/02_delivery_performance.png)
+![Анализ эффективности доставки](image/02_delivery_performance.png)
 
 ### 3. Анализ удовлетворённости клиентов — Customer Satisfaction Analysis
 
 Оценки клиентов, распределение отзывов по тональности и связь задержек с удовлетворённостью.
 
-![Анализ удовлетворённости клиентов](images/03_customer_satisfaction.png)
+![Анализ удовлетворённости клиентов](image/03_customer_satisfaction_updated.png)
 
 ### 4. Бизнес-выводы и рекомендации — Business Insights & Recommendations
 
 Краткое резюме ключевых результатов, операционных проблем и рекомендуемых действий.
 
-![Бизнес-выводы и рекомендации](images/04_business_insights.png)
+![Бизнес-выводы и рекомендации](image/04_business_insights.png)
 
 Первые три страницы поддерживают фильтрацию по периоду и штатам. Четвёртая содержит статические выводы за весь период отчёта. Подписи на дашбордах представлены на русском языке.
 
@@ -118,7 +118,7 @@
 ## Структура репозитория
 
 ```text
-Olist-Delivery-Analysis/
+olist-delivery-analysis/
 ├── README.md
 ├── README_EN.md
 ├── sql/
@@ -129,10 +129,10 @@ Olist-Delivery-Analysis/
 │   └── 05_kpi_validation.sql
 ├── dashboard/
 │   └── Olist_Delivery_Analysis.pbix
-└── images/
+└── image/
     ├── 01_delivery_overview.png
     ├── 02_delivery_performance.png
-    ├── 03_customer_satisfaction.png
+    ├── 03_customer_satisfaction_updated.png
     └── 04_business_insights.png
 ```
 
